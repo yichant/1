@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>记录美好时刻</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        :root {
+            --theme: #54C751;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            padding-bottom: 70px;
+        }
+
+        /* 底部导航栏 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background: #fff;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 999;
+        }
+        .nav-btn {
+            width: 80px;
+            height: 40px;
+            background: var(--theme);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .nav-btn:hover {
+            opacity: 0.8;
+        }
+        .nav-btn.active {
+            background: #333;
+        }
+
+        /* 登录页 */
+        .login-page {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-title {
+            font-size: 42px;
+            color: var(--theme);
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .login-desc {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        .login-form {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .input-box {
+            padding: 12px 15px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .input-box:focus {
+            border-color: var(--theme);
+        }
+        .login-btn {
+            padding: 14px;
+            background-color: var(--theme);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* 首页 */
+        .home-page {
+            display: none;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .home-header {
+            text-align: center;
+            padding: 20px 0;
+            color: var(--theme);
+            font-size: 28px;
+            font-weight: bold;
+            border-bottom: 2px solid #eee;
+            margin-bottom: 20px;
+        }
+
+        /* 帖子卡片 */
+        .post-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .post-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #222;
+            margin-bottom: 10px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .username {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+        .post-content {
+            font-size: 15px;
+            color: #444;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+        .post-img {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .like-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--theme);
+            color: var(--theme);
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .like-btn.active {
+            background: var(--theme);
+            color: white;
+        }
+
+        /* 我的页面 */
+        .my-page {
+            display: none;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        .my-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--theme);
+            margin-bottom: 15px;
+            cursor: pointer;
+        }
+        .my-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .my-btns {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .my-btn {
+            padding: 15px;
+            background: var(--theme);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* 更多页面 */
+        .more-page {
+            display: none;
+            max-width: 800px;
+            margin: 50px auto;
+            text-align: center;
+            padding: 20px;
+        }
+        .more-title {
+            font-size: 28px;
+            color: var(--theme);
+            font-weight: bold;
+            margin-bottom: 40px;
+        }
+        .more-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .more-item {
+            padding: 30px 20px;
+            background: var(--theme);
+            color: white;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* 列表页面 */
+        .list-page {
+            display: none;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .list-title {
+            text-align: center;
+            font-size: 24px;
+            color: var(--theme);
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .back-btn {
+            padding: 8px 16px;
+            background: var(--theme);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+        .unlike-btn {
+            padding: 6px 12px;
+            background: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        /* 贪吃蛇游戏页面 */
+        .game-page {
+            display: none;
+            max-width: 500px;
+            margin: 30px auto;
+            text-align: center;
+            padding: 20px;
+        }
+        .score-box {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+            text-align: right;
+        }
+        #snakeCanvas {
+            background: #000;
+            border: 2px solid var(--theme);
+        }
+        .game-controls {
+            display: grid;
+            grid-template-columns: 60px 60px 60px;
+            grid-template-rows: 60px 60px;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .ctrl-up { grid-column: 2; grid-row: 1; }
+        .ctrl-left { grid-column: 1; grid-row: 2; }
+        .ctrl-right { grid-column: 3; grid-row: 2; }
+        .ctrl-down { grid-column: 2; grid-row: 2; }
+        .ctrl-btn {
+            width: 60px;
+            height: 60px;
+            background: var(--theme);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .restart-btn {
+            margin-top: 15px;
+            padding: 10px 25px;
+            background: var(--theme);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        /* 画画页面 */
+        .draw-page {
+            display: none;
+            max-width: 900px;
+            margin: 20px auto;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+        #drawCanvas {
+            border: 2px solid var(--theme);
+            background: white;
+        }
+        .draw-tool {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .color-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--theme);
+            border: none;
+            cursor: pointer;
+        }
+        .clear-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #ff5252;
+            color: white;
+            font-size: 24px;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* 弹窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            padding: 25px;
+            border-radius: 12px;
+            position: relative;
+        }
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 18px;
+            font-size: 22px;
+            cursor: pointer;
+            color: #666;
+        }
+        .modal-title {
+            font-size: 22px;
+            color: var(--theme);
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .modal-input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+        .modal-input:focus {
+            border-color: var(--theme);
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 13px;
+            background: var(--theme);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .copyright {
+            text-align: center;
+            padding: 30px 0;
+            color: #999;
+            font-size: 14px;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 隐藏头像上传输入框 -->
+<input type="file" id="avatarInput" accept="image/*" style="display:none;">
+<!-- 发帖图片上传隐藏控件 -->
+<input type="file" id="postImgUpload" accept="image/*" style="display:none;">
+
+<!-- 底部导航 -->
+<div class="bottom-nav">
+    <button class="nav-btn active" id="toHome" onclick="goHome()">🏠 首页</button>
+    <button class="nav-btn" id="toMore" onclick="goMore()">📂 更多</button>
+    <button class="nav-btn" id="toMy" onclick="goMy()">👤 我的</button>
+</div>
+
+<!-- 登录页 -->
+<div class="login-page" id="loginPage">
+    <div class="login-title">楷楷论坛</div>
+    <div class="login-desc">请登录你的账号，没有的账号将会为您自动注册</div>
+    <div class="login-form">
+        <input type="text" class="input-box" id="username" placeholder="👤 请输入用户名">
+        <input type="password" class="input-box" id="password" placeholder="🔒 请输入密码">
+        <button class="login-btn" onclick="login()">✅ 登录</button>
+    </div>
+</div>
+
+<!-- 论坛首页 -->
+<div class="home-page" id="homePage">
+    <div class="home-header">🏡 楷楷论坛 - 记录美好时刻</div>
+    <div id="postList"></div>
+    <div class="copyright">©YiChant 楷楷保留一切权利</div>
+</div>
+
+<!-- 我的页面 -->
+<div class="my-page" id="myPage">
+    <img src="https://picsum.photos/id/1005/200/200" class="my-avatar" id="myAvatar" onclick="uploadAvatar()">
+    <div class="my-name" id="myUserName">用户名</div>
+    <div class="my-btns">
+        <button class="my-btn" onclick="openPublish()">📝 发布</button>
+        <button class="my-btn" onclick="logout()">🔐 重新登录</button>
+        <button class="my-btn" onclick="showMyPosts()">📄 我的帖子</button>
+        <button class="my-btn" onclick="showFavorites()">⭐ 收藏管理</button>
+        <button class="my-btn" onclick="openTheme()">🎨 主题色设置</button>
+        <button class="my-btn" onclick="showDev()">⚙️ 系统设置</button>
+    </div>
+    <div class="copyright">©YiChant 楷楷保留一切权利</div>
+</div>
+
+<!-- 更多页面 -->
+<div class="more-page" id="morePage">
+    <div class="more-title">📂 更多功能</div>
+    <div class="more-grid">
+        <div class="more-item" onclick="goGame()">🎮 贪吃蛇</div>
+        <div class="more-item" onclick="goDraw()">✏️ 画板画画</div>
+    </div>
+    <div class="copyright">©YiChant 楷楷保留一切权利</div>
+</div>
+
+<!-- 贪吃蛇游戏 -->
+<div class="game-page" id="gamePage">
+    <button class="back-btn" onclick="goMore()">⬅️ 返回更多</button>
+    <div class="score-box">分数：<span id="scoreNum">0</span></div>
+    <canvas id="snakeCanvas" width="400" height="400"></canvas>
+    <div class="game-controls">
+        <button class="ctrl-btn ctrl-up" onclick="setDir('up')">↑</button>
+        <button class="ctrl-btn ctrl-left" onclick="setDir('left')">←</button>
+        <button class="ctrl-btn ctrl-down" onclick="setDir('down')">↓</button>
+        <button class="ctrl-btn ctrl-right" onclick="setDir('right')">→</button>
+    </div>
+    <button class="restart-btn" onclick="restartGame()">🔄 重新开始</button>
+    <div class="copyright">©YiChant 楷楷保留一切权利</div>
+</div>
+
+<!-- 画画页面 -->
+<div class="draw-page" id="drawPage">
+    <button class="back-btn" onclick="goMore()">⬅️ 返回更多</button>
+    <canvas id="drawCanvas" width="800" height="500"></canvas>
+    <div class="draw-tool">
+        <button class="color-btn" id="colorBtn" onclick="openDrawSetting()"></button>
+        <button class="clear-btn" onclick="clearDraw()">×</button>
+    </div>
+    <div class="copyright">©YiChant 楷楷保留一切权利</div>
+</div>
+
+<!-- 我的帖子 -->
+<div class="list-page" id="myPostsPage">
+    <button class="back-btn" onclick="goMy()">⬅️ 返回</button>
+    <div class="list-title">📄 我的帖子</div>
+    <div id="myPostsList"></div>
+    <div class="copyright">©YiChant 楷楷保留一切权利</div>
+</div>
+
+<!-- 收藏 -->
+<div class="list-page" id="favoritesPage">
+    <button class="back-btn" onclick="goMy()">⬅️ 返回</button>
+    <div class="list-title">⭐ 我的收藏</div>
+    <div id="favoritesList"></div>
+    <div class="copyright">©YiChant 楷楷保留一切权利</div>
+</div>
+
+<!-- 发布弹窗 -->
+<div class="modal" id="publishModal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <div class="modal-title">📝 发布新帖子</div>
+        <input type="text" class="modal-input" id="postTitle" placeholder="帖子标题">
+        <input type="text" class="modal-input" id="postIntro" placeholder="正文内容">
+        <input type="button" class="modal-input" style="cursor:pointer;background:#eee;" value="可选择是否上传图片" onclick="selectPostImage()">
+        <span id="imgTip" style="color:#666;font-size:14px;margin:5px 0;display:block;"></span>
+        <button class="submit-btn" onclick="publishPost()">✅ 发布</button>
+    </div>
+</div>
+
+<!-- 主题色弹窗 -->
+<div class="modal" id="themeModal">
+    <div class="modal-content">
+        <span class="close" onclick="closeTheme()">&times;</span>
+        <div class="modal-title">🎨 设置主题色</div>
+        <input type="color" class="modal-input" id="themeColor" value="#54C751">
+        <button class="submit-btn" onclick="saveTheme()">✅ 保存颜色</button>
+    </div>
+</div>
+
+<!-- 画笔设置弹窗 -->
+<div class="modal" id="drawModal">
+    <div class="modal-content">
+        <span class="close" onclick="closeDrawModal()">&times;</span>
+        <div class="modal-title">✏️ 画笔设置</div>
+        <input type="color" class="modal-input" id="penColor" value="#000000">
+        <input type="range" class="modal-input" id="penSize" min="1" max="50" value="5">
+        <button class="submit-btn" onclick="saveDrawSetting()">✅ 保存</button>
+    </div>
+</div>
+
+<script>
+    // 全局存储键名
+    const STORAGE_ALL_POSTS = "forum_all_posts"; // 全站所有用户帖子
+    const STORAGE_USER_DATA = "forum_user_data"; // 各用户私有数据（头像、帖子）
+    let currentUser = "";
+    let tempPostImg = "";
+    let userInfo = {}; // 当前登录用户信息
+
+    // 20条系统默认帖子（永久存在全站列表）
+    const defaultPosts = [
+        {id:101, user:"小沐", avatar:"https://picsum.photos/id/64/200/200", title:"春日美景分享", content:"今天去公园散步，春天的花开得太美啦，分享给大家～", img:"https://picsum.photos/id/1080/800/400"},
+        {id:102, user:"阿凯", avatar:"https://picsum.photos/id/91/200/200", title:"城市新图书馆落成", content:"最新消息：本市新增一座大型图书馆，周末可以去看书学习了！", img:"https://picsum.photos/id/1072/800/400"},
+        {id:103, user:"游戏迷小周", avatar:"https://picsum.photos/id/177/200/200", title:"新款游戏体验", content:"新出的开放世界游戏太好玩了，画质拉满，推荐大家入手！", img:"https://picsum.photos/id/160/800/400"},
+        {id:104, user:"美食家小雨", avatar:"https://picsum.photos/id/22/200/200", title:"家常红烧肉做法", content:"自己做的红烧肉，软糯入味，厨房小白也能轻松学会～", img:"https://picsum.photos/id/292/800/400"},
+        {id:105, user:"旅行酱", avatar:"https://picsum.photos/id/338/200/200", title:"海边日出治愈时刻", content:"海边日出真的治愈一切，推荐大家一定要去看一次！", img:"https://picsum.photos/id/152/800/400"},
+        {id:106, user:"科技君", avatar:"https://picsum.photos/id/342/200/200", title:"新款手机性能测评", content:"新款手机发布，搭载最新处理器，性能提升非常明显！", img:"https://picsum.photos/id/96/800/400"},
+        {id:107, user:"铲屎官小林", avatar:"https://picsum.photos/id/349/200/200", title:"可爱猫咪日常", content:"我家猫咪太可爱了，每天都要黏着我睡觉～", img:"https://picsum.photos/id/40/800/400"},
+        {id:108, user:"体育迷阿杰", avatar:"https://picsum.photos/id/399/200/200", title:"精彩球赛回顾", content:"昨晚的球赛太精彩了，绝杀进球看得我热血沸腾！", img:"https://picsum.photos/id/433/800/400"},
+        {id:109, user:"读书达人", avatar:"https://picsum.photos/id/433/200/200", title:"治愈系好书推荐", content:"推荐一本治愈系书籍，看完心情都会变好很多～", img:"https://picsum.photos/id/1074/800/400"},
+        {id:110, user:"生活小能手", avatar:"https://picsum.photos/id/450/200/200", title:"居家收纳小技巧", content:"分享几个居家收纳小技巧，小房子也能变得宽敞整洁！", img:"https://picsum.photos/id/1058/800/400"},
+        {id:111, user:"摄影小白", avatar:"https://picsum.photos/id/125/200/200", title:"夜景拍摄心得", content:"第一次尝试拍夜景，原来长曝光这么神奇，继续努力！", img:"https://picsum.photos/id/122/800/400"},
+        {id:112, user:"奶茶爱好者", avatar:"https://picsum.photos/id/237/200/200", title:"新品奶茶品鉴", content:"今天喝了新品奶茶，甜度刚好，茶味很足，推荐！", img:"https://picsum.photos/id/225/800/400"},
+        {id:113, user:"健身阿泽", avatar:"https://picsum.photos/id/453/200/200", title:"坚持健身收获", content:"坚持健身三个月，体态和精神状态都变好了，自律真的有用！", img:"https://picsum.photos/id/498/800/400"},
+        {id:114, user:"追剧少女", avatar:"https://picsum.photos/id/541/200/200", title:"热门追剧分享", content:"最近追的剧太上头了，剧情紧凑，演员演技在线！", img:"https://picsum.photos/id/553/800/400"},
+        {id:115, user:"手工达人", avatar:"https://picsum.photos/id/628/200/200", title:"黏土手工制作", content:"自己动手做了黏土摆件，成就感满满，太治愈了～", img:"https://picsum.photos/id/653/800/400"},
+        {id:116, user:"咖啡师阿远", avatar:"https://picsum.photos/id/712/200/200", title:"手冲咖啡乐趣", content:"手冲咖啡的仪式感，每天一杯，开启元气满满的一天！", img:"https://picsum.photos/id/766/800/400"},
+        {id:117, user:"养花人小夏", avatar:"https://picsum.photos/id/785/200/200", title:"多肉养护日常", content:"养的多肉爆盆了，满满的生命力，太可爱了！", img:"https://picsum.photos/id/824/800/400"},
+        {id:118, user:"骑行少年", avatar:"https://picsum.photos/id/839/200/200", title:"周末骑行打卡", content:"周末骑行打卡，沿途风景超美，运动使人快乐！", img:"https://picsum.photos/id/857/800/400"},
+        {id:119, user:"音乐迷", avatar:"https://picsum.photos/id/855/200/200", title:"好听音乐分享", content:"戴上耳机听喜欢的歌，全世界都安静了～", img:"https://picsum.photos/id/966/800/400"},
+        {id:120, user:"星座控", avatar:"https://picsum.photos/id/911/200/200", title:"今日运势参考", content:"今日运势超棒，适合出门散心、见朋友！", img:"https://picsum.photos/id/1039/800/400"}
+    ];
+
+    // 读取本地存储数据
+    function loadStorage() {
+        let allPosts = JSON.parse(localStorage.getItem(STORAGE_ALL_POSTS)) || [...defaultPosts];
+        let userData = JSON.parse(localStorage.getItem(STORAGE_USER_DATA)) || {};
+        return {allPosts, userData};
+    }
+    // 保存全站帖子到本地
+    function saveAllPosts(list) {
+        localStorage.setItem(STORAGE_ALL_POSTS, JSON.stringify(list));
+    }
+    // 保存所有用户私有数据
+    function saveUserData(data) {
+        localStorage.setItem(STORAGE_USER_DATA, JSON.stringify(data));
+    }
+
+    // 登录逻辑：区分账号，加载对应头像、个人帖子
+    function login() {
+        let un = document.getElementById('username').value.trim();
+        let pw = document.getElementById('password').value.trim();
+        if(!un || !pw) { alert("请填写账号密码"); return; }
+        currentUser = un;
+        const {allPosts, userData} = loadStorage();
+        // 账号不存在则新建用户数据
+        if(!userData[currentUser]) {
+            userData[currentUser] = {
+                avatar: "https://picsum.photos/id/1005/200/200",
+                myPosts: []
+            };
+            saveUserData(userData);
+        }
+        userInfo = userData[currentUser];
+        // 渲染头像与用户名
+        document.getElementById('myUserName').innerText = currentUser;
+        document.getElementById('myAvatar').src = userInfo.avatar;
+        // 切换首页
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('homePage').style.display = 'block';
+        refreshHome();
+    }
+
+    // 上传头像，保存到对应用户本地数据
+    function uploadAvatar() {
+        document.getElementById('avatarInput').click();
+        document.getElementById('avatarInput').onchange = function(e) {
+            let file = e.target.files[0];
+            if(!file) return;
+            let url = URL.createObjectURL(file);
+            userInfo.avatar = url;
+            document.getElementById('myAvatar').src = url;
+            const {allPosts, userData} = loadStorage();
+            userData[currentUser] = userInfo;
+            saveUserData(userData);
+        }
+    }
+
+    // 选择发帖图片
+    function selectPostImage(){
+        document.getElementById('postImgUpload').click();
+        document.getElementById('postImgUpload').onchange = function(e){
+            let file = e.target.files[0];
+            if(!file) return;
+            tempPostImg = URL.createObjectURL(file);
+            document.getElementById('imgTip').innerText = "已成功选中上传图片";
+        }
+    }
+
+    // 渲染首页：显示全部用户所有帖子（系统默认 + 所有用户发布）
+    function refreshHome() {
+        const {allPosts} = loadStorage();
+        let listDom = document.getElementById('postList');
+        listDom.innerHTML = "";
+        allPosts.forEach(p => {
+            let isFav = false;
+            listDom.innerHTML += `
+            <div class="post-card">
+                <div class="user-info">
+                    <img src="${p.avatar}" class="avatar">
+                    <div class="username">${p.user}</div>
+                </div>
+                <div class="post-title">${p.title}</div>
+                <div class="post-content">${p.content}</div>
+                <img src="${p.img}" class="post-img">
+                <button class="like-btn ${isFav?'active':''}" onclick="toggleFavorite(${p.id})">❤️ 收藏</button>
+            </div>`;
+        });
+    }
+
+    // 发布帖子：同时存入【当前用户个人帖子】和【全站公共帖子】永久保存
+    function publishPost() {
+        let title = document.getElementById('postTitle').value.trim();
+        let intro = document.getElementById('postIntro').value.trim();
+        if(!title || !intro) { alert("请填写标题和正文内容"); return; }
+        const {allPosts, userData} = loadStorage();
+        // 生成唯一id
+        let maxId = 0;
+        allPosts.forEach(p=>{ if(p.id>maxId) maxId=p.id; });
+        let newId = maxId + 1;
+        let imgUrl = tempPostImg || `https://picsum.photos/id/${Math.floor(Math.random()*1000)}/800/400`;
+        let newPost = {
+            id: newId,
+            user: currentUser,
+            avatar: userInfo.avatar,
+            title: title,
+            content: intro,
+            img: imgUrl
+        };
+        // 1. 添加到全站公共帖子列表
+        allPosts.unshift(newPost);
+        saveAllPosts(allPosts);
+        // 2. 添加到当前用户私人帖子列表并保存
+        userInfo.myPosts.unshift(newPost);
+        userData[currentUser] = userInfo;
+        saveUserData(userData);
+        // 关闭弹窗刷新页面
+        closeModal();
+        tempPostImg = "";
+        alert("发布成功！");
+        refreshHome();
+    }
+
+    // 展示当前登录用户自己的帖子
+    function showMyPosts() {
+        hideAllPage();
+        document.getElementById('myPostsPage').style.display = 'block';
+        let listDom = document.getElementById('myPostsList');
+        if(userInfo.myPosts.length === 0) {
+            listDom.innerHTML = "<div style='text-align:center;padding:20px;'>暂无帖子</div>";
+            return;
+        }
+        listDom.innerHTML = userInfo.myPosts.map(p=>`
+        <div class="post-card">
+            <div class="user-info"><img src="${p.avatar}" class="avatar"><div class="username">${p.user}</div></div>
+            <div class="post-title">${p.title}</div>
+            <div class="post-content">${p.content}</div>
+            <img src="${p.img}" class="post-img">
+        </div>`).join('');
+    }
+
+    // 收藏（简易逻辑，未持久化收藏，如需持久化可再扩展）
+    let favorites = [];
+    function toggleFavorite(id) {
+        const {allPosts} = loadStorage();
+        let target = allPosts.find(p => p.id === id);
+        let idx = favorites.findIndex(f => f.id === id);
+        idx > -1 ? favorites.splice(idx,1) : favorites.push(target);
+        refreshHome();
+    }
+    function showFavorites() {
+        hideAllPage();
+        document.getElementById('favoritesPage').style.display = 'block';
+        let listDom = document.getElementById('favoritesList');
+        if(favorites.length===0){
+            listDom.innerHTML = "<div style='text-align:center;padding:20px;'>暂无收藏</div>";
+            return;
+        }
+        listDom.innerHTML = favorites.map((f,i)=>`
+        <div class="post-card">
+            <div class="user-info"><img src="${f.avatar}" class="avatar"><div class="username">${f.user}</div></div>
+            <div class="post-title">${f.title}</div>
+            <div class="post-content">${f.content}</div>
+            <img src="${f.img}" class="post-img">
+            <button class="unlike-btn" onclick="removeFavorite(${i})">🗑️ 取消收藏</button>
+        </div>`).join('');
+    }
+    function removeFavorite(index) {
+        favorites.splice(index,1);
+        showFavorites();
+    }
+
+    // 主题色设置
+    function openTheme(){document.getElementById('themeModal').style.display='flex'}
+    function closeTheme(){document.getElementById('themeModal').style.display='none'}
+    function saveTheme(){
+        let color = document.getElementById('themeColor').value;
+        document.documentElement.style.setProperty('--theme',color);
+        closeTheme();
+    }
+
+    // 页面切换统一隐藏所有页面
+    function hideAllPage(){
+        document.getElementById('loginPage').style.display='none';
+        document.getElementById('homePage').style.display='none';
+        document.getElementById('myPage').style.display='none';
+        document.getElementById('morePage').style.display='none';
+        document.getElementById('gamePage').style.display='none';
+        document.getElementById('drawPage').style.display='none';
+        document.getElementById('myPostsPage').style.display='none';
+        document.getElementById('favoritesPage').style.display='none';
+    }
+    function setNavActive(id){
+        document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+    function goHome(){hideAllPage();document.getElementById('homePage').style.display='block';setNavActive('toHome');refreshHome()}
+    function goMore(){hideAllPage();document.getElementById('morePage').style.display='block';setNavActive('toMore')}
+    function goMy(){hideAllPage();document.getElementById('myPage').style.display='block';setNavActive('toMy')}
+    function goGame(){hideAllPage();document.getElementById('gamePage').style.display='block';initSnakeGame()}
+    function goDraw(){hideAllPage();document.getElementById('drawPage').style.display='block';initDraw()}
+
+    // 退出登录：仅清空当前账号内存数据，本地存储帖子、头像全部保留
+    function logout(){
+        currentUser = "";
+        userInfo = {};
+        favorites = [];
+        hideAllPage();
+        document.getElementById('loginPage').style.display = 'flex';
+        document.getElementById('username').value = '';
+        document.getElementById('password').value = '';
+        document.getElementById('myAvatar').src = "https://picsum.photos/id/1005/200/200";
+    }
+
+    // 弹窗控制
+    function openPublish(){
+        document.getElementById('publishModal').style.display='flex';
+        tempPostImg = "";
+        document.getElementById('imgTip').innerText = "";
+    }
+    function closeModal(){
+        document.getElementById('publishModal').style.display='none';
+        document.getElementById('postTitle').value='';
+        document.getElementById('postIntro').value='';
+        tempPostImg = "";
+        document.getElementById('imgTip').innerText = "";
+    }
+    function showDev(){alert("⚙️ 系统设置 → 正在开发中～")}
+
+    // ==================== 贪吃蛇游戏 ====================
+    let canvas, ctx, snake, food, dir, score, gameTimer, box=20;
+    const gameSpeed = 220;
+    const borderSpace = 4;
+    const mapMax = 20;
+    function initSnakeGame(){
+        canvas=document.getElementById('snakeCanvas');ctx=canvas.getContext('2d');
+        score=0;document.getElementById('scoreNum').innerText=score;
+        snake=[{x:5,y:5}];dir='right';createFood();
+        clearInterval(gameTimer);gameTimer=setInterval(gameRun, gameSpeed);
+        document.onkeydown=(e)=>{
+            if(e.keyCode===37&&dir!='right')dir='left';
+            if(e.keyCode===38&&dir!='down')dir='up';
+            if(e.keyCode===39&&dir!='left')dir='right';
+            if(e.keyCode===40&&dir!='up')dir='down';
+        }
+    }
+    function restartGame(){clearInterval(gameTimer);initSnakeGame()}
+    function setDir(d){dir=d;}
+    function createFood(){
+        let minPos = borderSpace;
+        let maxPos = mapMax - borderSpace - 1;
+        food={
+            x: Math.floor(Math.random()*(maxPos - minPos + 1)) + minPos,
+            y: Math.floor(Math.random()*(maxPos - minPos + 1)) + minPos
+        };
+    }
+    function gameRun(){
+        ctx.fillStyle="#000";ctx.fillRect(0,0,400,400);
+        ctx.fillStyle="#fff";ctx.fillRect(food.x*20,food.y*20,18,18);
+        let head={...snake[0]};
+        if(dir=='up')head.y--;if(dir=='down')head.y++;
+        if(dir=='left')head.x--;if(dir=='right')head.x++;
+        snake.unshift(head);
+        if(head.x==food.x&&head.y==food.y){score++;document.getElementById('scoreNum').innerText=score;createFood();}
+        else snake.pop();
+        if(head.x<0||head.x>=20||head.y<0||head.y>=20){clearInterval(gameTimer);alert('游戏结束！得分：'+score);return;}
+        for(let i=1;i<snake.length;i++)if(snake[i].x==head.x&&snake[i].y==head.y){clearInterval(gameTimer);alert('游戏结束！得分：'+score);return;}
+        ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--theme');
+        snake.forEach(s=>{ctx.fillRect(s.x*20,s.y*20,18,18);});
+    }
+
+    // ==================== 画画功能（修复断线问题） ====================
+    let dCanvas, dCtx, isDrawing=false, penColor="#000", penSize=5;
+    function initDraw(){
+        dCanvas=document.getElementById('drawCanvas');dCtx=dCanvas.getContext('2d');
+        dCtx.lineCap='round';dCtx.lineJoin='round';
+        dCanvas.onmousedown=(e)=>{isDrawing=true; startDraw(e);};
+        dCanvas.onmouseup=()=>{isDrawing=false; dCtx.beginPath();};
+        dCanvas.onmousemove=draw;
+        dCanvas.ontouchstart=(e)=>{e.preventDefault();isDrawing=true;startDraw(e.touches[0]);};
+        dCanvas.ontouchend=()=>{isDrawing=false;dCtx.beginPath();};
+        dCanvas.ontouchmove=(e)=>{e.preventDefault();draw(e.touches[0]);};
+    }
+    function startDraw(e){
+        let rect=dCanvas.getBoundingClientRect();
+        let x=e.clientX-rect.left;
+        let y=e.clientY-rect.top;
+        dCtx.beginPath();
+        dCtx.moveTo(x,y);
+    }
+    function draw(e){
+        if(!isDrawing) return;
+        let rect=dCanvas.getBoundingClientRect();
+        let x=e.clientX-rect.left;
+        let y=e.clientY-rect.top;
+        dCtx.strokeStyle=penColor;
+        dCtx.lineWidth=penSize;
+        dCtx.lineTo(x,y);
+        dCtx.stroke();
+    }
+    function openDrawSetting(){document.getElementById('drawModal').style.display='flex'}
+    function closeDrawModal(){document.getElementById('drawModal').style.display='none'}
+    function saveDrawSetting(){
+        penColor=document.getElementById('penColor').value;
+        penSize=document.getElementById('penSize').value;
+        closeDrawModal();
+    }
+    function clearDraw(){dCtx.clearRect(0,0,dCanvas.width,dCanvas.height);}
+</script>
+</body>
+</html>
